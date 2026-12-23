@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caregivers Connect | Caregivers Kenya</title>
+  <style>
+    :root {
+      --primary: #0b4f4a;
+      --primary-dark: #073633;
+      --secondary: #1e293b;
+      --accent: #d97706;
+      --accent-bright: #f59e0b;
+      --bg: #0f172a;
+      --surface: #162032;
+      --card: #1e293b;
+      --card-elevated: #243247;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --danger: #dc2626;
+      --success: #15803d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; }
+
+    /* Top Contact Strip (visible on every page) */
+    .topbar {
+      background: #070d19;
+      color: #e2e8f0;
+      padding: 0.45rem 1.5rem;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-group { display: flex; flex-wrap: wrap; gap: 0.5rem 1.15rem; align-items: center; }
+    .topbar a { color: #5eead4; text-decoration: none; font-weight: 600; }
+    .topbar a:hover { text-decoration: underline; }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.2px; }
+    nav { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    nav button {
+      background: rgba(15, 23, 42, 0.45);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 0.5rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    nav button:hover, nav button.active {
+      background: var(--accent-bright);
+      color: #0f172a;
+      border-color: var(--accent-bright);
+    }
+
+    /* Hero with 10-second rotating caregiver background */
+    .hero {
+      position: relative;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 2px solid var(--accent);
+    }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.1s ease-in-out;
+      transform: scale(1.03);
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(7, 20, 30, 0.92) 0%, rgba(15, 23, 42, 0.78) 60%, rgba(11, 79, 74, 0.55) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+      width: 100%;
+    }
+    .hero h1 { font-size: clamp(1.7rem, 3.5vw, 2.55rem); line-height: 1.2; margin-bottom: 0.85rem; color: #fff; }
+    .hero p { max-width: 760px; font-size: 1.05rem; color: #e2e8f0; margin-bottom: 1.1rem; }
+    .star-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.45rem 1rem; margin: 1rem 0 1.4rem; }
+    .star-list li::before { content: "★ "; color: var(--accent-bright); font-weight: 900; }
+    .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    /* Layout */
+    main { max-width: 1120px; margin: 1.75rem auto; padding: 0 1rem; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+    h2 { color: #5eead4; margin-bottom: 0.55rem; font-size: 1.35rem; }
+    h3 { color: #fff; margin-bottom: 0.45rem; font-size: 1.1rem; }
+    .subtitle { color: var(--muted); margin-bottom: 1rem; font-size: 0.95rem; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+    .filter-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .filter-bar .form-group { margin-bottom: 0; }
+    label { font-size: 0.85rem; font-weight: 700; color: #e2e8f0; }
+    input, select, textarea {
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-bright); border-color: transparent; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 0.68rem 1.25rem;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-decoration: none;
+    }
+    .btn:hover { background: #0d635d; }
+    .btn-accent { background: var(--accent-bright); color: #0f172a; }
+    .btn-accent:hover { background: var(--accent); color: #fff; }
+    .btn-ghost { background: #0f172a; color: #e2e8f0; border: 1px solid #475569; }
+    .btn-ghost:hover { background: #1e293b; }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--success); }
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.8rem; }
+
+    /* M-Pesa Box */
+    .mpesa-box {
+      background: #062e29;
+      border: 2px dashed #14b8a6;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+    }
+    .mpesa-box h4 { color: #5eead4; margin-bottom: 0.35rem; }
+
+    /* Grids */
+    .listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 1rem; }
+    .listing-card {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .listing-card img.cover { width: 100%; height: 155px; object-fit: cover; }
+    .listing-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .avatar-row { display: flex; align-items: center; gap: 0.75rem; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-bright); flex-shrink: 0; }
+    .avatar-initials {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--accent-bright);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem; }
+    .skill-chip {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #99f6e4;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .badge-teal { background: #115e59; color: #ccfbf1; }
+    .badge-amber { background: #92400e; color: #fef3c7; }
+    .badge-green { background: #14532d; color: #dcfce7; }
+    .badge-slate { background: #334155; color: #e2e8f0; }
+
+    .gate-banner {
+      background: #451a03;
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.65rem; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #99f6e4; }
+
+    /* Alerts & Lock */
+    .alert { padding: 0.75rem 1rem; border-radius: 7px; margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+    .alert.success { background: #14532d; color: #dcfce7; display: block; border: 1px solid #22c55e; }
+    .alert.error { background: #7f1d1d; color: #fecaca; display: block; border: 1px solid #ef4444; }
+
+    #lockOverlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.97); color: #fff;
+      display: none; align-items: center; justify-content: center; text-align: center;
+      padding: 2rem; z-index: 9999; flex-direction: column; gap: 1rem;
+    }
+    #lockOverlay.active { display: flex; }
+
+    footer {
+      background: #070d19;
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2rem;
+    }
+    .admin-trigger { cursor: pointer; color: var(--accent-bright); text-decoration: underline; font-weight: 600; }
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0.75rem 0 1.1rem; }
+    .toggle-row label { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+    .toggle-row input[type="checkbox"] { width: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- System Lock Overlay -->
+  <div id="lockOverlay">
+    <h1>Platform Temporarily Locked</h1>
+    <p>Caregivers Connect is currently undergoing scheduled maintenance by the administrator.</p>
+    <button class="btn btn-accent" onclick="openAdminFromLock()">Unlock</button>
+  </div>
+
+  <!-- Top Contact Strip on Every Page -->
+  <div class="topbar">
+    <div class="topbar-group">
+      <strong id="topAboutLabel">Caregivers Kenya — Home Care</strong>
+      <span>Kenya (All 47 Counties)</span>
+    </div>
+    <div class="topbar-group">
+      <span>Tel: <a id="topTelLink" href="tel:+254790138394">+254 790 138 394</a></span>
+      <span>Email: <a id="topEmailLink" href="mailto:careers@caregiversconnect.co.ke">careers@caregiversconnect.co.ke</a></span>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">🛌 Caregivers Connect</div>
+    <nav>
+      <button class="active" onclick="showView('home', this)">Home</button>
+      <button onclick="showView('team', this)">Our Team</button>
+      <button onclick="showView('register', this)">Register as Caregiver</button>
+      <button onclick="showView('hire', this)">Post a Care Job</button>
+      <button onclick="showView('about', this)">About & Contact</button>
+    </nav>
+  </header>
+
+  <!-- Rotating Caregiver Hero (changes every 10 seconds) -->
+  <section class="hero" id="heroBanner">
+    <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=1400&q=80');"></div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1400&q=80');"></div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1400&q=80');"></div>
+    <div class="hero-content">
+      <h1>Vetted, medically trained caregivers for your loved ones across all 47 counties in Kenya</h1>
+      <p>With a care plan built around their routines, needs, and dignity. Book now.</p>
+      <ul class="star-list">
+        <li>Licensed and insured caregivers</li>
+        <li>Medically trained staff</li>
+        <li>Background-checked professionals</li>
+        <li>Dedicated family support</li>
+        <li>Culturally sensitive care</li>
+      </ul>
+      <div class="hero-actions">
+        <button class="btn btn-accent" onclick="showView('hire', document.querySelectorAll('nav button')[3])">Book / Post Care Job</button>
+        <button class="btn" onclick="showView('register', document.querySelectorAll('nav button')[2])">Register as Caregiver</button>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <h2>Care Categories</h2>
+        <p class="subtitle">Every care track is paired with dedicated training and family oversight.</p>
+        <div class="listing-grid">
+          <div class="listing-card">
+            <img class="cover" src="https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=800&q=80" alt="Elderly Care" />
+            <div class="listing-body">
+              <span class="badge badge-teal">Elderly Care</span>
+              <h3>Senior & Geriatric Support</h3>
+              <p class="subtitle" style="margin:0;">Mobility assistance, medication reminders, companionship, and dignified daily routines.</p>
+            </div>
+          </div>
+          <div class="listing-card">
+            <img class="cover" src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=800&q=80" alt="Childcare" />
+            <div class="listing-body">
+              <span class="badge badge-amber">Childcare / Nanny</span>
+              <h3>Infant & Child Care</h3>
+              <p class="subtitle" style="margin:0;">Safe feeding, developmental play, school routines, and attentive supervision.</p>
+            </div>
+          </div>
+          <div class="listing-card">
+            <img class="cover" src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80" alt="Nursing Aide" />
+            <div class="listing-body">
+              <span class="badge badge-green">Post-Surgery & Special Needs</span>
+              <h3>Medical & Special Needs Aides</h3>
+              <p class="subtitle" style="margin:0;">Recovery monitoring, wound/comfort support, and tailored special-needs care.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Why Us</h2>
+        <p class="subtitle">
+          We bridge Kenyan families with verified caregivers who respect local languages, household values, and clinical safety standards. Every profile goes through identity screening, skills review, and administrator approval before appearing publicly.
+        </p>
+      </div>
+
+      <!-- Search & County/Specialty Filter Controls -->
+      <div class="card">
+        <h2>Search & Filter Jobs and Caregivers</h2>
+        <p class="subtitle">keyword (name, town, estate, skills, or job duties), county, or caregiver specialty.</p>
+        <div class="filter-bar">
+          <div class="form-group">
+            <label for="filterSearch">Search Keyword</label>
+            <input type="search" id="filterSearch" placeholder="e.g. Kisii, Kilimani, First Aid, Eunice..." oninput="renderListings()" />
+          </div>
+          <div class="form-group">
+            <label for="filterCounty">County</label>
+            <select id="filterCounty" onchange="renderListings()">
+              <option value="">All Counties</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filterSpecialty">Specialty</label>
+            <select id="filterSpecialty" onchange="renderListings()">
+              <option value="">All Specialties</option>
+              <option>Elderly Care</option>
+              <option>Childcare / Nanny</option>
+              <option>Special Needs Care</option>
+              <option>Post-Surgery / Nursing Aide</option>
+              <option>Live-in Housekeeper & Caregiver</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <button type="button" class="btn btn-ghost" onclick="resetFilters()">Reset Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Open Caregiver Jobs</h2>
+        <div class="filter-meta">
+          <span>Families specifying caregiver type, pay rate, and exact location.</span>
+          <strong id="jobsCount">0 jobs</strong>
+        </div>
+        <div id="jobsList" class="listing-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Verified Caregivers in Kenya</h2>
+        <div class="filter-meta">
+          <span>Admin-approved caregivers with core skills and location details.</span>
+          <strong id="caregiversCount">0 caregivers</strong>
+        </div>
+        <div id="caregiversList" class="listing-grid"></div>
+      </div>
+    </section>
+
+    <!-- TEAM VIEW -->
+    <section id="view-team" class="view">
+      <div class="card">
+        <h2>Official Caregivers Team</h2>
+        <p class="subtitle">Caregivers who have officially joined and been approved are reflected here.</p>
+        <div id="teamList" class="listing-grid"></div>
+      </div>
+    </section>
+
+    <!-- REGISTER CAREGIVER VIEW -->
+    <section id="view-register" class="view">
+      <div class="card">
+        <h2>Register as a Caregiver</h2>
+        <p class="subtitle">Submit your profile, core skills, profile photo, certificate, and M-Pesa registration fee for approval.</p>
+        <div id="regGateMsg" class="gate-banner" style="display:none;">
+          Submissions are currently paused. Please check back after a few minutes for your profile to updated.
+        </div>
+        <div id="regAlert" class="alert"></div>
+
+        <form id="caregiverForm" onsubmit="registerCaregiver(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="cgName" required placeholder="e.g. Grace Moraa" />
+            </div>
+            <div class="form-group">
+              <label>Email Address (Single-Use)</label>
+              <input type="email" id="cgEmail" required placeholder="grace@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Phone Number (M-Pesa)</label>
+              <input type="tel" id="cgPhone" required placeholder="07XX XXX XXX" />
+            </div>
+            <div class="form-group">
+              <label>Caregiver Specialty</label>
+              <select id="cgType" required>
+                <option value="">Select type...</option>
+                <option>Elderly Care</option>
+                <option>Childcare / Nanny</option>
+                <option>Special Needs Care</option>
+                <option>Post-Surgery / Nursing Aide</option>
+                <option>Live-in Housekeeper & Caregiver</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Years of Experience</label>
+              <input type="number" id="cgExp" min="0" required placeholder="e.g. 5" />
+            </div>
+            <div class="form-group">
+              <label>County</label>
+              <input type="text" id="cgCounty" required placeholder="e.g. Nairobi" />
+            </div>
+            <div class="form-group">
+              <label>City / Town</label>
+              <input type="text" id="cgCity" required placeholder="e.g. Nairobi / Nairobi Town" />
+            </div>
+            <div class="form-group">
+              <label>Specific Estate / Area</label>
+              <input type="text" id="cgPlace" required placeholder="e.g. Milimani / kisii Town" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Core Skills (comma-separated)</label>
+              <input type="text" id="cgSkills" required placeholder="e.g. First Aid, Dementia Care, Vitals Monitoring, Meal Prep" />
+            </div>
+            <div class="form-group">
+              <label>Profile Photo (Choose Image)</label>
+              <input type="file" id="cgPhoto" accept="image/*" required />
+            </div>
+            <div class="form-group">
+              <label>Training / Caregiver Certificate (PDF or Image)</label>
+              <input type="file" id="cgCert" accept=".pdf,image/*" required />
+            </div>
+          </div>
+
+          <div class="mpesa-box">
+            <h4>M-Pesa Registration Fee Payment</h4>
+            <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+              1. Go to <strong>M-Pesa &rarr; Lipa na M-Pesa &rarr; Buy Goods and Services</strong><br>
+              2. Till Number: <strong id="displayTill">5544332</strong> &bull; Amount: <strong>KES <span id="displayFee">500</span></strong><br>
+              3. Enter your M-Pesa transaction code below:
+            </p>
+            <div class="form-group" style="max-width: 320px; margin-bottom: 0;">
+              <label>M-Pesa Transaction Code</label>
+              <input type="text" id="cgMpesaCode" required placeholder="e.g. TKJ89P4L2M" style="text-transform: uppercase;" />
+            </div>
+          </div>
+
+          <button type="submit" id="regSubmitBtn" class="btn btn-accent">Submit Registration & Payment</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- POST JOB VIEW -->
+    <section id="view-hire" class="view">
+      <div class="card">
+        <h2>Post a Caregiver Job</h2>
+        <p class="subtitle">Specify caregiver type, pay amount, and exact location (County, City/Town, Estate/Landmark).</p>
+        <div id="hireGateMsg" class="gate-banner" style="display:none;">
+          Job submissions are currently restricted and undergoing maintenance. Please check back later once posting is enabled.
+        </div>
+        <div id="hireAlert" class="alert"></div>
+
+        <form id="jobForm" onsubmit="postJob(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Your Name / Family Name</label>
+              <input type="text" id="jobClient" required placeholder="e.g. Mr. John Otieno" />
+            </div>
+            <div class="form-group">
+              <label>Contact Phone</label>
+              <input type="tel" id="jobPhone" required placeholder="07XX XXX XXX" />
+            </div>
+            <div class="form-group">
+              <label>Type of Caregiver Needed</label>
+              <select id="jobType" required>
+                <option value="">Select type...</option>
+                <option>Elderly Care</option>
+                <option>Childcare / Nanny</option>
+                <option>Special Needs Care</option>
+                <option>Post-Surgery / Nursing Aide</option>
+                <option>Live-in Housekeeper & Caregiver</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Payment Amount (KES)</label>
+              <input type="number" id="jobPay" min="100" required placeholder="e.g. 18000" />
+            </div>
+            <div class="form-group">
+              <label>Payment Schedule</label>
+              <select id="jobSchedule" required>
+                <option>Per Month</option>
+                <option>Per Week</option>
+                <option>Per Day</option>
+                <option>One-Time / Contract</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>County</label>
+              <input type="text" id="jobCounty" required placeholder="e.g. Kisii" />
+            </div>
+            <div class="form-group">
+              <label>City / Town</label>
+              <input type="text" id="jobCity" required placeholder="e.g. Kisii Town" />
+            </div>
+            <div class="form-group">
+              <label>Exact Estate / Town / Landmark</label>
+              <input type="text" id="jobPlace" required placeholder="e.g. Mwembe, near Hospital Road" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Job Description & Requirements</label>
+            <textarea id="jobDesc" rows="3" required placeholder="Working hours, duties, live-in or day shift..."></textarea>
+          </div>
+          <button type="submit" id="jobSubmitBtn" class="btn btn-accent">Publish Job Posting</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABOUT & CONTACT VIEW -->
+    <section id="view-about" class="view">
+      <div class="card">
+        <h2 id="aboutTitle">Caregivers Kenya</h2>
+        <h3 style="color:var(--accent-bright);" id="aboutSubtitle">Home Care</h3>
+        <p class="subtitle" id="aboutBody">Professional, compassionate home care—enabling dignified living at home across Kenya.</p>
+
+        <div class="form-grid">
+          <div class="listing-card">
+            <div class="listing-body">
+              <h3>Services</h3>
+              <ul id="aboutServicesList" class="star-list" style="grid-template-columns:1fr; margin:0.25rem 0 0;"></ul>
+            </div>
+          </div>
+          <div class="listing-card">
+            <div class="listing-body">
+              <h3>Areas Served (All 47 Counties)</h3>
+              <p class="subtitle" style="margin:0.25rem 0 0;" id="aboutAreasText"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Contact Us</h2>
+        <p><strong>Coverage:</strong> <span id="contactArea">Kenya — serving all 47 counties.</span></p>
+        <p><strong>Tel:</strong> <span id="contactTel">+254 790 138 394</span></p>
+        <p><strong>Email:</strong> <span id="contactEmail">careers@caregiversconnect.co.ke</span> (Careers &amp; Inquiries)</p>
+        <p style="margin-top:0.65rem;" class="subtitle" id="privacyText">
+          <strong>Privacy Policy:</strong> Applicant contact details, profile photos, and uploaded certificates are used solely for vetting, caregiver placement, and safeguarding across Kenya. Unapproved submissions remain hidden from public views.
+        </p>
+      </div>
+    </section>
+
+    <!-- ADMIN LOGIN VIEW -->
+    <section id="view-admin-login" class="view">
+      <div class="card" style="max-width:420px; margin:1.5rem auto;">
+        <h2>Admin Portal Login</h2>
+        <div id="adminLoginAlert" class="alert"></div>
+        <form onsubmit="adminLogin(event)">
+          <div class="form-group">
+            <label>Admin Email</label>
+            <input type="email" id="adminEmailInput" required />
+          </div>
+          <div class="form-group">
+            <label>Admin Password</label>
+            <input type="password" id="adminPassInput" required />
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;">Login</button>
+        </form>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:0.85rem;">
+          Default: <code>admin@caregiversconnect.co.ke</code> / <code>admin123</code>
+        </p>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <section id="view-admin-dash" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h2>Admin Control Panel</h2>
+          <div style="display:flex; gap:0.5rem;">
+            <button id="lockToggleBtn" class="btn btn-accent btn-sm" onclick="toggleSystemLock()">Lock System</button>
+            <button class="btn btn-danger btn-sm" onclick="adminLogout()">Logout</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label><input type="checkbox" id="gateAllowReg" onchange="updateGates()" /> Allow Caregiver Registrations</label>
+          <label><input type="checkbox" id="gateAllowJobs" onchange="updateGates()" /> Allow Job Postings</label>
+        </div>
+
+        <h3>Caregiver Registrations & Approvals</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Caregiver</th>
+                <th>Location & Skills</th>
+                <th>Certificate & M-Pesa</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminCgTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Posted Care Jobs</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Type & Pay</th>
+                <th>Location</th>
+                <th>Job Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminJobTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Edit About Us, Contact, Admin Email & Platform Settings</h3>
+        <div id="settingsAlert" class="alert"></div>
+        <form onsubmit="saveSettings(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Admin Login Email</label>
+              <input type="email" id="setAdminEmail" required />
+            </div>
+            <div class="form-group">
+              <label>New Admin Password (optional)</label>
+              <input type="password" id="setPass" placeholder="••••••••" />
+            </div>
+            <div class="form-group">
+              <label>About Title</label>
+              <input type="text" id="setAboutTitle" required />
+            </div>
+            <div class="form-group">
+              <label>About Subtitle</label>
+              <input type="text" id="setAboutSubtitle" required />
+            </div>
+            <div class="form-group">
+              <label>Contact Tel</label>
+              <input type="text" id="setTel" required />
+            </div>
+            <div class="form-group">
+              <label>Careers / Contact Email</label>
+              <input type="email" id="setEmail" required />
+            </div>
+            <div class="form-group">
+              <label>M-Pesa Till Number</label>
+              <input type="text" id="setTill" required />
+            </div>
+            <div class="form-group">
+              <label>Registration Fee (KES)</label>
+              <input type="number" id="setFee" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>About Us Description</label>
+            <textarea id="setAboutBody" rows="2" required></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Services (comma-separated)</label>
+              <input type="text" id="setServices" required />
+            </div>
+            <div class="form-group">
+              <label>Featured Counties (comma-separated)</label>
+              <input type="text" id="setAreas" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-accent">Save All Settings</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Caregivers Kenya &bull; Tel: <span id="footerTel">+254 790 138 394</span> &bull;
+    Email: <span id="footerEmail">careers@caregiversconnect.co.ke</span> &bull;
+    <span class="admin-trigger" onclick="showView('admin-login')">Admin Portal</span>
+  </footer>
+
+  <script>
+    const DB_KEY = 'caregivers_connect_ke_v3';
+
+    function getDefaultDB() {
+      return {
+        settings: {
+          adminEmail: 'admin@caregiversconnect.co.ke',
+          adminPass: 'admin123',
+          tillNumber: '5544332',
+          regFee: 500,
+          systemLocked: false,
+          allowRegistrations: true,
+          allowJobs: true,
+          aboutTitle: 'Caregivers Kenya',
+          aboutSubtitle: 'Home Care',
+          aboutBody: 'Professional, compassionate home care—enabling dignified living at home across Kenya.',
+          services: ['Elderly Care', 'Childcare & Nanny Services', 'Post-Surgery Recovery', 'Special Needs Support', 'Live-in Caregivers'],
+          areas: ['Nairobi', 'Kisii', 'Kiambu', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Nyeri', 'Machakos', 'Kakamega'],
+          contactTel: '+254 790 138 394',
+          contactEmail: 'careers@caregiversconnect.co.ke'
+        },
+        caregivers: [
+          {
+            id: 'CG-SEED-1',
+            name: 'Eunice Ayuma',
+            email: 'eunice.ayuma@caregiversconnect.co.ke',
+            phone: '+254 712 340 111',
+            type: 'Elderly Care',
+            experience: 5,
+            county: 'Nairobi',
+            city: 'Nairobi',
+            place: 'Kilimani',
+            skills: ['Geriatric Care', 'Medication Support', 'Mobility Aid', 'First Aid'],
+            photo: '',
+            certName: 'Kenya_Caregiver_Cert_Eunice.pdf',
+            mpesaCode: 'SEED001',
+            status: 'Approved',
+            onTeam: true
+          },
+          {
+            id: 'CG-SEED-2',
+            name: 'Brian Kemboi',
+            email: 'brian.kemboi@caregiversconnect.co.ke',
+            phone: '+254 723 881 204',
+            type: 'Post-Surgery / Nursing Aide',
+            experience: 4,
+            county: 'Kisii',
+            city: 'Kisii Town',
+            place: 'Mwembe',
+            skills: ['Vitals Monitoring', 'Physiotherapy Assist', 'Wound Comfort'],
+            photo: '',
+            certName: 'Nursing_Aide_Cert_Brian.pdf',
+            mpesaCode: 'SEED002',
+            status: 'Approved',
+            onTeam: true
+          },
+          {
+            id: 'CG-SEED-3',
+            name: 'Faith Wanjiku',
+            email: 'faith.wanjiku@caregiversconnect.co.ke',
+            phone: '+254 701 552 980',
+            type: 'Childcare / Nanny',
+            experience: 3,
+            county: 'Nakuru',
+            city: 'Nakuru City',
+            place: 'Section 58',
+            skills: ['Infant Nutrition', 'Early Learning', 'Pediatric First Aid'],
+            photo: '',
+            certName: 'Childcare_Diploma_Faith.pdf',
+            mpesaCode: 'SEED003',
+            status: 'Approved',
+            onTeam: false
+          }
+        ],
+        jobs: [
+          {
+            id: 'JOB-SEED-1',
+            client: 'Mrs. Hellen Nyaboke',
+            phone: '+254 720 441 900',
+            type: 'Elderly Care',
+            pay: 22000,
+            schedule: 'Per Month',
+            county: 'Kisii',
+            city: 'Kisii Town',
+            place: 'Jogoo Estate',
+            status: 'New',
+            desc: 'Daytime care for an 80-year-old grandmother, meals, and blood pressure reminders.'
+          },
+          {
+            id: 'JOB-SEED-2',
+            client: 'David Mwangi',
+            phone: '+254 715 660 312',
+            type: 'Childcare / Nanny',
+            pay: 18000,
+            schedule: 'Per Month',
+            county: 'Nairobi',
+            city: 'Nairobi',
+            place: 'Roysambu',
+            status: 'New',
+            desc: 'Live-out nanny for a 2-year-old child, Monday to Saturday.'
+          }
+        ],
+        usedEmails: [
+          'eunice.ayuma@caregiversconnect.co.ke',
+          'brian.kemboi@caregiversconnect.co.ke',
+          'faith.wanjiku@caregiversconnect.co.ke'
+        ]
+      };
+    }
+
+    function getDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (!raw) {
+        const db = getDefaultDB();
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        return db;
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function getInitials(name) {
+      return String(name || 'CG')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join('');
+    }
+
+    function renderAvatar(person) {
+      if (person.photo) {
+        return `<img class="avatar" src="${person.photo}" alt="${person.name}" />`;
+      }
+      return `<div class="avatar-initials" aria-hidden="true">${getInitials(person.name)}</div>`;
+    }
+
+    let isAdminLoggedIn = false;
+
+    function showView(viewId, btnEl) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      if (btnEl) {
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+
+      renderAboutAndContact();
+      applySubmissionGates();
+
+      if (viewId === 'home' || viewId === 'team') {
+        populateCountyFilter();
+        renderListings();
+      }
+      if (viewId === 'register') updatePaymentDisplay();
+      if (viewId === 'admin-dash') {
+        if (!isAdminLoggedIn) return showView('admin-login');
+        renderAdminDashboard();
+      }
+      checkLockState();
+    }
+
+    function checkLockState() {
+      const db = getDB();
+      const overlay = document.getElementById('lockOverlay');
+      const activeView = document.querySelector('.view.active')?.id;
+      const inAdmin = activeView === 'view-admin-login' || activeView === 'view-admin-dash';
+      overlay.classList.toggle('active', Boolean(db.settings.systemLocked && !inAdmin));
+    }
+
+    function openAdminFromLock() {
+      document.getElementById('lockOverlay').classList.remove('active');
+      showView('admin-login');
+    }
+
+    function applySubmissionGates() {
+      const db = getDB();
+      const allowReg = Boolean(db.settings.allowRegistrations);
+      const allowJobs = Boolean(db.settings.allowJobs);
+
+      document.getElementById('regGateMsg').style.display = allowReg ? 'none' : 'block';
+      document.getElementById('caregiverForm').style.display = allowReg ? 'block' : 'none';
+
+      document.getElementById('hireGateMsg').style.display = allowJobs ? 'none' : 'block';
+      document.getElementById('jobForm').style.display = allowJobs ? 'block' : 'none';
+    }
+
+    function updatePaymentDisplay() {
+      const db = getDB();
+      document.getElementById('displayTill').textContent = db.settings.tillNumber;
+      document.getElementById('displayFee').textContent = db.settings.regFee;
+    }
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'alert ' + type;
+      setTimeout(() => { el.className = 'alert'; }, 5000);
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function registerCaregiver(e) {
+      e.preventDefault();
+      const db = getDB();
+      if (!db.settings.allowRegistrations) {
+        return showAlert('regAlert', 'New caregiver registrations has been disabled.', 'error');
+      }
+
+      const email = document.getElementById('cgEmail').value.trim().toLowerCase();
+      if (db.usedEmails.includes(email)) {
+        return showAlert('regAlert', 'This email has already been used for registration.', 'error');
+      }
+
+      const photoFile = document.getElementById('cgPhoto').files[0];
+      const certFile = document.getElementById('cgCert').files[0];
+      const photoData = await readFileAsDataURL(photoFile);
+      const certData = await readFileAsDataURL(certFile);
+
+      const skills = document.getElementById('cgSkills').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const cg = {
+        id: 'CG-' + Date.now(),
+        name: document.getElementById('cgName').value.trim(),
+        email,
+        phone: document.getElementById('cgPhone').value.trim(),
+        type: document.getElementById('cgType').value,
+        experience: Number(document.getElementById('cgExp').value),
+        county: document.getElementById('cgCounty').value.trim(),
+        city: document.getElementById('cgCity').value.trim(),
+        place: document.getElementById('cgPlace').value.trim(),
+        skills,
+        photo: photoData || '',
+        certName: certFile ? certFile.name : 'Uploaded',
+        certData,
+        mpesaCode: document.getElementById('cgMpesaCode').value.trim().toUpperCase(),
+        status: 'Pending',
+        onTeam: false
+      };
+
+      db.caregivers.unshift(cg);
+      db.usedEmails.push(email);
+      saveDB(db);
+
+      document.getElementById('caregiverForm').reset();
+      showAlert('regAlert', 'Submitted! Your profile and certificate are hidden from public view until approved.', 'success');
+    }
+
+    function postJob(e) {
+      e.preventDefault();
+      const db = getDB();
+      if (!db.settings.allowJobs) {
+        return showAlert('hireAlert', 'New job postings has disabled .', 'error');
+      }
+
+      const job = {
+        id: 'JOB-' + Date.now(),
+        client: document.getElementById('jobClient').value.trim(),
+        phone: document.getElementById('jobPhone').value.trim(),
+        type: document.getElementById('jobType').value,
+        pay: Number(document.getElementById('jobPay').value),
+        schedule: document.getElementById('jobSchedule').value,
+        county: document.getElementById('jobCounty').value.trim(),
+        city: document.getElementById('jobCity').value.trim(),
+        place: document.getElementById('jobPlace').value.trim(),
+        status: 'New',
+        desc: document.getElementById('jobDesc').value.trim()
+      };
+
+      db.jobs.unshift(job);
+      saveDB(db);
+
+      document.getElementById('jobForm').reset();
+      populateCountyFilter();
+      showAlert('hireAlert', 'Your care job has been published.', 'success');
+    }
+
+    function populateCountyFilter() {
+      const db = getDB();
+      const select = document.getElementById('filterCounty');
+      if (!select) return;
+      const currentVal = select.value;
+
+      const counties = new Set([
+        ...(db.settings.areas || []),
+        ...db.caregivers.filter(c => c.status === 'Approved').map(c => c.county),
+        ...db.jobs.map(j => j.county)
+      ].filter(Boolean));
+
+      const sorted = Array.from(counties).sort((a, b) => a.localeCompare(b));
+      select.innerHTML = '<option value="">All Counties</option>' +
+        sorted.map(county => `<option value="${county.toLowerCase()}">${county}</option>`).join('');
+
+      if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterCounty').value = '';
+      document.getElementById('filterSpecialty').value = '';
+      renderListings();
+    }
+
+    function matchesFilters(item, kind) {
+      const query = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const county = (document.getElementById('filterCounty')?.value || '').trim().toLowerCase();
+      const specialty = (document.getElementById('filterSpecialty')?.value || '').trim().toLowerCase();
+
+      if (county && String(item.county || '').toLowerCase() !== county) return false;
+      if (specialty && String(item.type || '').toLowerCase() !== specialty) return false;
+
+      if (query) {
+        const haystack = kind === 'job'
+          ? [item.client, item.type, item.county, item.city, item.place, item.desc, item.schedule, item.status || 'New'].join(' ').toLowerCase()
+          : [item.name, item.type, item.county, item.city, item.place, ...(item.skills || [])].join(' ').toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    }
+
+    function renderCaregiverCard(c, isTeamBadge = false) {
+      const chips = (c.skills || []).map(s => `<span class="skill-chip">${s}</span>`).join('');
+      return `
+        <div class="listing-card">
+          <div class="listing-body">
+            <div class="avatar-row">
+              ${renderAvatar(c)}
+              <div>
+                <h3>${c.name}</h3>
+                <span class="badge badge-teal">${c.type}</span>
+              </div>
+            </div>
+            <p style="font-size:0.88rem;"><strong>Experience:</strong> ${c.experience} yrs</p>
+            <p style="font-size:0.86rem; color:var(--muted);"><strong>Location:</strong> ${c.place}, ${c.city}, ${c.county}</p>
+            <p style="font-size:0.86rem;"><strong>Contact:</strong> ${c.phone}</p>
+            <div class="skills-wrap">${chips}</div>
+            <span class="badge badge-green" style="margin-top:0.35rem;">${isTeamBadge ? 'Official Team Member' : 'Admin Verified'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListings() {
+      const db = getDB();
+      const filteredJobs = db.jobs.filter(j => matchesFilters(j, 'job'));
+      const approved = db.caregivers.filter(c => c.status === 'Approved');
+      const filteredCaregivers = approved.filter(c => matchesFilters(c, 'cg'));
+
+      const jobsEl = document.getElementById('jobsList');
+      const jobsCountEl = document.getElementById('jobsCount');
+      if (jobsCountEl) {
+        jobsCountEl.textContent = `${filteredJobs.length} of ${db.jobs.length} job${db.jobs.length === 1 ? '' : 's'}`;
+      }
+      jobsEl.innerHTML = filteredJobs.length
+        ? filteredJobs.map(j => {
+            const jobStatus = j.status === 'Finished' ? 'Finished' : 'New';
+            const statusClass = jobStatus === 'Finished' ? 'badge-slate' : 'badge-green';
+            return `
+              <div class="listing-card">
+                <div class="listing-body">
+                  <div class="card-badges">
+                    <span class="badge badge-amber">${j.type}</span>
+                    <span class="badge ${statusClass}">${jobStatus}</span>
+                  </div>
+                  <h3>KES ${Number(j.pay).toLocaleString()} <small style="font-weight:400; color:var(--muted);">(${j.schedule})</small></h3>
+                  <p style="font-size:0.9rem;">${j.desc}</p>
+                  <p style="font-size:0.85rem; color:var(--muted);"><strong>Location:</strong> ${j.place}, ${j.city}, ${j.county}</p>
+                  <p style="font-size:0.85rem;"><strong>Client:</strong> ${j.client} &bull; ${j.phone}</p>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="subtitle">No jobs match your current search or filter criteria.</p>';
+
+      const cgEl = document.getElementById('caregiversList');
+      const cgCountEl = document.getElementById('caregiversCount');
+      if (cgCountEl) {
+        cgCountEl.textContent = `${filteredCaregivers.length} of ${approved.length} caregiver${approved.length === 1 ? '' : 's'}`;
+      }
+      cgEl.innerHTML = filteredCaregivers.length
+        ? filteredCaregivers.map(c => renderCaregiverCard(c, false)).join('')
+        : '<p class="subtitle">No verified caregivers match your current search or filter criteria.</p>';
+
+      const team = approved.filter(c => c.onTeam);
+      document.getElementById('teamList').innerHTML = team.length
+        ? team.map(c => renderCaregiverCard(c, true)).join('')
+        : '<p class="subtitle">No official team members yet.</p>';
+    }
+
+    function renderAboutAndContact() {
+      const s = getDB().settings;
+      const cleanTelHref = 'tel:' + String(s.contactTel || '').replace(/[^+\d]/g, '');
+
+      document.getElementById('topAboutLabel').textContent = `${s.aboutTitle} — ${s.aboutSubtitle}`;
+      const topTel = document.getElementById('topTelLink');
+      topTel.textContent = s.contactTel;
+      topTel.href = cleanTelHref;
+      const topEmail = document.getElementById('topEmailLink');
+      topEmail.textContent = s.contactEmail;
+      topEmail.href = 'mailto:' + s.contactEmail;
+
+      document.getElementById('aboutTitle').textContent = s.aboutTitle;
+      document.getElementById('aboutSubtitle').textContent = s.aboutSubtitle;
+      document.getElementById('aboutBody').textContent = s.aboutBody;
+      document.getElementById('aboutServicesList').innerHTML = (s.services || []).map(srv => `<li>${srv}</li>`).join('');
+      document.getElementById('aboutAreasText').textContent = 'All 47 counties across Kenya — including ' + (s.areas || []).join(', ') + '.';
+      document.getElementById('contactTel').textContent = s.contactTel;
+      document.getElementById('contactEmail').textContent = s.contactEmail;
+      document.getElementById('footerTel').textContent = s.contactTel;
+      document.getElementById('footerEmail').textContent = s.contactEmail;
+    }
+
+    function adminLogin(e) {
+      e.preventDefault();
+      const db = getDB();
+      const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+      const pass = document.getElementById('adminPassInput').value;
+      if (email === db.settings.adminEmail.toLowerCase() && pass === db.settings.adminPass) {
+        isAdminLoggedIn = true;
+        showView('admin-dash');
+      } else {
+        showAlert('adminLoginAlert', 'Invalid admin credentials.', 'error');
+      }
+    }
+
+    function adminLogout() {
+      isAdminLoggedIn = false;
+      showView('home');
+    }
+
+    function toggleSystemLock() {
+      const db = getDB();
+      db.settings.systemLocked = !db.settings.systemLocked;
+      saveDB(db);
+      renderAdminDashboard();
+    }
+
+    function updateGates() {
+      const db = getDB();
+      db.settings.allowRegistrations = document.getElementById('gateAllowReg').checked;
+      db.settings.allowJobs = document.getElementById('gateAllowJobs').checked;
+      saveDB(db);
+      applySubmissionGates();
+    }
+
+    function approveCaregiver(id) {
+      const db = getDB();
+      const cg = db.caregivers.find(c => c.id === id);
+      if (cg) cg.status = 'Approved';
+      saveDB(db);
+      renderAdminDashboard();
+    }
+
+    function toggleTeam(id) {
+      const db = getDB();
+      const cg = db.caregivers.find(c => c.id === id);
+      if (cg) {
+        cg.status = 'Approved';
+        cg.onTeam = !cg.onTeam;
+      }
+      saveDB(db);
+      renderAdminDashboard();
+    }
+
+    function deleteCaregiver(id) {
+      const db = getDB();
+      db.caregivers = db.caregivers.filter(c => c.id !== id);
+      saveDB(db);
+      renderAdminDashboard();
+    }
+
+    function setJobStatus(id, status) {
+      const db = getDB();
+      const job = db.jobs.find(j => j.id === id);
+      if (job) job.status = status;
+      saveDB(db);
+      renderAdminDashboard();
+      renderListings();
+    }
+
+    function deleteJob(id) {
+      const db = getDB();
+      db.jobs = db.jobs.filter(j => j.id !== id);
+      saveDB(db);
+      renderAdminDashboard();
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      const db = getDB();
+      const s = db.settings;
+      s.adminEmail = document.getElementById('setAdminEmail').value.trim().toLowerCase();
+      s.aboutTitle = document.getElementById('setAboutTitle').value.trim();
+      s.aboutSubtitle = document.getElementById('setAboutSubtitle').value.trim();
+      s.aboutBody = document.getElementById('setAboutBody').value.trim();
+      s.contactTel = document.getElementById('setTel').value.trim();
+      s.contactEmail = document.getElementById('setEmail').value.trim();
+      s.tillNumber = document.getElementById('setTill').value.trim();
+      s.regFee = Number(document.getElementById('setFee').value);
+      s.services = document.getElementById('setServices').value.split(',').map(x => x.trim()).filter(Boolean);
+      s.areas = document.getElementById('setAreas').value.split(',').map(x => x.trim()).filter(Boolean);
+      const newPass = document.getElementById('setPass').value;
+      if (newPass) s.adminPass = newPass;
+      saveDB(db);
+      document.getElementById('setPass').value = '';
+      renderAboutAndContact();
+      populateCountyFilter();
+      showAlert('settingsAlert', 'Admin email, settings, and About Us updated.', 'success');
+    }
+
+    function renderAdminDashboard() {
+      const db = getDB();
+      const s = db.settings;
+
+      document.getElementById('lockToggleBtn').textContent = s.systemLocked ? 'Unlock System' : 'Lock System';
+      document.getElementById('gateAllowReg').checked = Boolean(s.allowRegistrations);
+      document.getElementById('gateAllowJobs').checked = Boolean(s.allowJobs);
+
+      document.getElementById('setAdminEmail').value = s.adminEmail;
+      document.getElementById('setAboutTitle').value = s.aboutTitle;
+      document.getElementById('setAboutSubtitle').value = s.aboutSubtitle;
+      document.getElementById('setAboutBody').value = s.aboutBody;
+      document.getElementById('setTel').value = s.contactTel;
+      document.getElementById('setEmail').value = s.contactEmail;
+      document.getElementById('setTill').value = s.tillNumber;
+      document.getElementById('setFee').value = s.regFee;
+      document.getElementById('setServices').value = (s.services || []).join(', ');
+      document.getElementById('setAreas').value = (s.areas || []).join(', ');
+
+      document.getElementById('adminCgTable').innerHTML = db.caregivers.map(c => `
+        <tr>
+          <td>
+            <div class="avatar-row">
+              ${renderAvatar(c)}
+              <div><strong>${c.name}</strong><br><small>${c.type} (${c.experience} yrs)<br>${c.phone}</small></div>
+            </div>
+          </td>
+          <td>${c.place}, ${c.city}, ${c.county}<br><small>Skills: ${(c.skills || []).join(', ')}</small></td>
+          <td>
+            <code>${c.mpesaCode}</code><br>
+            ${c.certData
+              ? `<a href="${c.certData}" download="${c.certName || 'certificate'}" style="color:#5eead4; font-size:0.8rem;">Download Cert</a>`
+              : `<small>${c.certName || 'N/A'}</small>`}
+          </td>
+          <td>
+            <span class="badge ${c.status === 'Approved' ? 'badge-green' : 'badge-amber'}">${c.status}</span>
+            ${c.onTeam ? '<br><span class="badge badge-teal" style="margin-top:0.25rem;">On Team</span>' : ''}
+          </td>
+          <td style="display:flex; flex-direction:column; gap:0.3rem;">
+            ${c.status !== 'Approved' ? `<button class="btn btn-success btn-sm" onclick="approveCaregiver('${c.id}')">Approve</button>` : ''}
+            <button class="btn btn-sm" onclick="toggleTeam('${c.id}')">${c.onTeam ? 'Remove Team' : 'Add to Team'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCaregiver('${c.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">No caregivers registered.</td></tr>';
+
+      document.getElementById('adminJobTable').innerHTML = db.jobs.map(j => {
+        const jobStatus = j.status === 'Finished' ? 'Finished' : 'New';
+        const statusClass = jobStatus === 'Finished' ? 'badge-slate' : 'badge-green';
+        return `
+          <tr>
+            <td><strong>${j.client}</strong><br><small>${j.phone}</small></td>
+            <td>${j.type}<br><small>KES ${Number(j.pay).toLocaleString()} (${j.schedule})</small></td>
+            <td>${j.place}, ${j.city}, ${j.county}</td>
+            <td><span class="badge ${statusClass}">${jobStatus}</span></td>
+            <td style="display:flex; flex-direction:column; gap:0.3rem;">
+              <button class="btn btn-accent btn-sm" onclick="setJobStatus('${j.id}', '${jobStatus === 'Finished' ? 'New' : 'Finished'}')">
+                Mark as ${jobStatus === 'Finished' ? 'New' : 'Finished'}
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteJob('${j.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5">No jobs posted.</td></tr>';
+    }
+
+    // Rotate hero caregiver background every 10 seconds
+    const slides = document.querySelectorAll('.hero-slide');
+    let slideIdx = 0;
+    setInterval(() => {
+      slides[slideIdx].classList.remove('active');
+      slideIdx = (slideIdx + 1) % slides.length;
+      slides[slideIdx].classList.add('active');
+    }, 10000);
+
+    // Init
+    renderAboutAndContact();
+    applySubmissionGates();
+    populateCountyFilter();
+    renderListings();
+    checkLockState();
+  </script>
+</body>
+</html>
